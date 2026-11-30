@@ -3141,20 +3141,6 @@ CREATE TABLE public.ms365_mailboxes (
 
 
 --
--- Name: ms365_mailboxes_aliases; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.ms365_mailboxes_aliases (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    ms365_mailbox_id text NOT NULL,
-    email text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ms365_mailboxes_aliases_email_is_valid CHECK ((email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'::text))
-);
-
-
---
 -- Name: orders; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3532,7 +3518,6 @@ CREATE TABLE public.settings (
     contract_lending_party_string text,
     email_signature character varying,
     user_image_url character varying,
-    ldap_config character varying,
     logo_url character varying,
     time_zone character varying DEFAULT 'Bern'::character varying NOT NULL,
     text text,
@@ -4121,14 +4106,6 @@ ALTER TABLE ONLY public.model_links
 
 ALTER TABLE ONLY public.models
     ADD CONSTRAINT models_pkey PRIMARY KEY (id);
-
-
---
--- Name: ms365_mailboxes_aliases ms365_mailboxes_aliases_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.ms365_mailboxes_aliases
-    ADD CONSTRAINT ms365_mailboxes_aliases_pkey PRIMARY KEY (id);
 
 
 --
@@ -5089,20 +5066,6 @@ CREATE INDEX index_models_on_type ON public.models USING btree (type);
 
 
 --
--- Name: index_ms365_mailboxes_aliases_on_email; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_ms365_mailboxes_aliases_on_email ON public.ms365_mailboxes_aliases USING btree (email);
-
-
---
--- Name: index_ms365_mailboxes_aliases_on_ms365_mailbox_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_ms365_mailboxes_aliases_on_ms365_mailbox_id ON public.ms365_mailboxes_aliases USING btree (ms365_mailbox_id);
-
-
---
 -- Name: index_on_budget_period_id_and_category_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5715,13 +5678,6 @@ CREATE TRIGGER audited_change_on_ms365_mailboxes AFTER INSERT OR DELETE OR UPDAT
 
 
 --
--- Name: ms365_mailboxes_aliases audited_change_on_ms365_mailboxes_aliases; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER audited_change_on_ms365_mailboxes_aliases AFTER INSERT OR DELETE OR UPDATE ON public.ms365_mailboxes_aliases FOR EACH ROW EXECUTE FUNCTION public.audit_change();
-
-
---
 -- Name: options audited_change_on_options; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -6331,13 +6287,6 @@ CREATE TRIGGER update_updated_at_column_of_ms365_mailboxes BEFORE UPDATE ON publ
 
 
 --
--- Name: ms365_mailboxes_aliases update_updated_at_column_of_ms365_mailboxes_aliases; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER update_updated_at_column_of_ms365_mailboxes_aliases BEFORE UPDATE ON public.ms365_mailboxes_aliases FOR EACH ROW WHEN ((old.* IS DISTINCT FROM new.*)) EXECUTE FUNCTION public.update_updated_at_column();
-
-
---
 -- Name: options update_updated_at_column_of_options; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -6590,14 +6539,6 @@ ALTER TABLE ONLY public.reservations
 
 ALTER TABLE ONLY public.model_group_links
     ADD CONSTRAINT fk_rails_48e1ccdd03 FOREIGN KEY (child_id) REFERENCES public.model_groups(id) ON DELETE CASCADE;
-
-
---
--- Name: ms365_mailboxes_aliases fk_rails_4a4ca9615b; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.ms365_mailboxes_aliases
-    ADD CONSTRAINT fk_rails_4a4ca9615b FOREIGN KEY (ms365_mailbox_id) REFERENCES public.ms365_mailboxes(id) ON DELETE CASCADE;
 
 
 --
@@ -7297,6 +7238,7 @@ SET search_path TO "$user", public;
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
 ('8'),
+('76'),
 ('74'),
 ('73'),
 ('72'),
