@@ -800,6 +800,60 @@ $$;
 
 
 --
+-- Name: delegation_membership_cleanup(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delegation_membership_cleanup(p_delegation_id uuid, p_user_id uuid) RETURNS void
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM delegations_users
+    WHERE delegation_id = p_delegation_id AND user_id = p_user_id
+  ) THEN
+    DELETE FROM user_sessions
+    WHERE delegation_id = p_delegation_id AND user_id = p_user_id;
+
+    DELETE FROM reservations
+    WHERE user_id = p_delegation_id
+      AND delegated_user_id = p_user_id
+      AND status = 'unsubmitted';
+  END IF;
+END;
+$$;
+
+
+--
+-- Name: delegations_direct_users_cleanup_f(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delegations_direct_users_cleanup_f() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  PERFORM delegation_membership_cleanup(OLD.delegation_id, OLD.user_id);
+  RETURN OLD;
+END;
+$$;
+
+
+--
+-- Name: delegations_groups_cleanup_f(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delegations_groups_cleanup_f() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  PERFORM delegation_membership_cleanup(OLD.delegation_id, gu.user_id)
+  FROM groups_users gu
+  WHERE gu.group_id = OLD.group_id;
+  RETURN OLD;
+END;
+$$;
+
+
+--
 -- Name: delegations_users_id_agg_f(uuid, uuid, uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1782,6 +1836,22 @@ CREATE FUNCTION public.groups_update_searchable_column() RETURNS trigger
 BEGIN
    NEW.searchable = COALESCE(NEW.name::text, '') || ' ' || COALESCE(NEW.org_id::text, '') ;
    RETURN NEW;
+END;
+$$;
+
+
+--
+-- Name: groups_users_delegations_cleanup_f(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.groups_users_delegations_cleanup_f() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  PERFORM delegation_membership_cleanup(dg.delegation_id, OLD.user_id)
+  FROM delegations_groups dg
+  WHERE dg.group_id = OLD.group_id;
+  RETURN OLD;
 END;
 $$;
 
@@ -5895,6 +5965,20 @@ CREATE TRIGGER clean_email AFTER INSERT OR UPDATE ON public.users FOR EACH ROW E
 
 
 --
+-- Name: delegations_direct_users delegations_direct_users_cleanup_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER delegations_direct_users_cleanup_t AFTER DELETE ON public.delegations_direct_users FOR EACH ROW EXECUTE FUNCTION public.delegations_direct_users_cleanup_f();
+
+
+--
+-- Name: delegations_groups delegations_groups_cleanup_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER delegations_groups_cleanup_t AFTER DELETE ON public.delegations_groups FOR EACH ROW EXECUTE FUNCTION public.delegations_groups_cleanup_f();
+
+
+--
 -- Name: delegations_users delegations_users_on_delete_t; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -5962,6 +6046,13 @@ CREATE TRIGGER fields_update_check_trigger BEFORE UPDATE ON public.fields FOR EA
 --
 
 CREATE TRIGGER fields_validate_id_t BEFORE INSERT OR UPDATE ON public.fields FOR EACH ROW EXECUTE FUNCTION public.fields_validate_id_f();
+
+
+--
+-- Name: groups_users groups_users_delegations_cleanup_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER groups_users_delegations_cleanup_t AFTER DELETE ON public.groups_users FOR EACH ROW EXECUTE FUNCTION public.groups_users_delegations_cleanup_f();
 
 
 --
@@ -7238,6 +7329,7 @@ SET search_path TO "$user", public;
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
 ('8'),
+('77'),
 ('76'),
 ('74'),
 ('73'),

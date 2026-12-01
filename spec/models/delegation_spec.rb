@@ -57,4 +57,126 @@ describe "delegation" do
       )
     end
   end
+
+  context "cleanup on membership loss" do
+    let(:pool) { FactoryBot.create(:inventory_pool) }
+    let(:delegation) { FactoryBot.create(:delegation) }
+    let(:user) { FactoryBot.create(:user) }
+    let(:group) { FactoryBot.create(:group, name: Faker::Team.name) }
+
+    def create_session(user, delegation)
+      FactoryBot.create(:user_session,
+        user_id: user.id,
+        delegation_id: delegation.id,
+        authentication_system_id: "password")
+    end
+
+    def create_reservation(user, delegation, status)
+      FactoryBot.create(:reservation,
+        user_id: delegation.id,
+        delegated_user_id: user.id,
+        inventory_pool_id: pool.id,
+        status: status)
+    end
+
+    def sessions(user, delegation)
+      database[:user_sessions]
+        .where(user_id: user.id, delegation_id: delegation.id)
+    end
+
+    def reservations(user, delegation, status)
+      database[:reservations]
+        .where(user_id: delegation.id, delegated_user_id: user.id, status: status)
+    end
+
+    def add_direct_member(user, delegation)
+      database[:delegations_direct_users]
+        .insert(user_id: user.id, delegation_id: delegation.id)
+    end
+
+    def remove_direct_member(user, delegation)
+      database[:delegations_direct_users]
+        .where(user_id: user.id, delegation_id: delegation.id).delete
+    end
+
+    def add_group(group, delegation)
+      database[:delegations_groups]
+        .insert(group_id: group.id, delegation_id: delegation.id)
+    end
+
+    def setup_data(user, delegation)
+      create_session(user, delegation)
+      create_reservation(user, delegation, "unsubmitted")
+    end
+
+    def expect_cleaned(user, delegation)
+      expect(sessions(user, delegation).count).to eq 0
+      expect(reservations(user, delegation, "unsubmitted").count).to eq 0
+    end
+
+    def expect_untouched(user, delegation)
+      expect(sessions(user, delegation).count).to eq 1
+      expect(reservations(user, delegation, "unsubmitted").count).to eq 1
+    end
+
+    it "removing a direct member deletes their sessions and unsubmitted reservations" do
+      other_user = FactoryBot.create(:user)
+      other_delegation = FactoryBot.create(:delegation)
+      add_direct_member(user, delegation)
+      add_direct_member(other_user, delegation)
+      add_direct_member(user, other_delegation)
+      setup_data(user, delegation)
+      setup_data(other_user, delegation)
+      setup_data(user, other_delegation)
+      create_reservation(user, delegation, "approved")
+
+      remove_direct_member(user, delegation)
+
+      expect_cleaned(user, delegation)
+      expect(reservations(user, delegation, "approved").count).to eq 1
+      expect_untouched(other_user, delegation)
+      expect_untouched(user, other_delegation)
+    end
+
+    it "removing a direct member who is still a group member does nothing" do
+      add_direct_member(user, delegation)
+      FactoryBot.create(:group_user, group_id: group.id, user_id: user.id)
+      add_group(group, delegation)
+      setup_data(user, delegation)
+
+      remove_direct_member(user, delegation)
+
+      expect_untouched(user, delegation)
+    end
+
+    it "removing a group from the delegation cleans up its users" do
+      FactoryBot.create(:group_user, group_id: group.id, user_id: user.id)
+      add_group(group, delegation)
+      setup_data(user, delegation)
+
+      database[:delegations_groups]
+        .where(group_id: group.id, delegation_id: delegation.id).delete
+
+      expect_cleaned(user, delegation)
+    end
+
+    it "removing a user from a group of the delegation cleans up" do
+      FactoryBot.create(:group_user, group_id: group.id, user_id: user.id)
+      add_group(group, delegation)
+      setup_data(user, delegation)
+
+      database[:groups_users]
+        .where(group_id: group.id, user_id: user.id).delete
+
+      expect_cleaned(user, delegation)
+    end
+
+    it "deleting the user cascades without error" do
+      add_direct_member(user, delegation)
+      create_session(user, delegation)
+
+      expect { database[:users].where(id: user.id).delete }.not_to raise_error
+      expect(sessions(user, delegation).count).to eq 0
+    end
+  end
 end
