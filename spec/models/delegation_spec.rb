@@ -179,4 +179,49 @@ describe "delegation" do
       expect(sessions(user, delegation).count).to eq 0
     end
   end
+
+  context "unprotect on losing last pool" do
+    let(:pool) { FactoryBot.create(:inventory_pool) }
+    let(:other_pool) { FactoryBot.create(:inventory_pool) }
+    let(:delegation) { FactoryBot.create(:delegation, pool_protected: true) }
+
+    def add_to_pool(delegation, pool)
+      database[:direct_access_rights]
+        .insert(user_id: delegation.id, inventory_pool_id: pool.id, role: "customer")
+    end
+
+    def remove_from_pool(delegation, pool)
+      database[:direct_access_rights]
+        .where(user_id: delegation.id, inventory_pool_id: pool.id).delete
+    end
+
+    def protected?(delegation)
+      database[:users].where(id: delegation.id).get(:pool_protected)
+    end
+
+    it "removing the last pool unprotects the delegation" do
+      add_to_pool(delegation, pool)
+      remove_from_pool(delegation, pool)
+      expect(protected?(delegation)).to be false
+    end
+
+    it "removing a pool while others remain keeps protection" do
+      add_to_pool(delegation, pool)
+      add_to_pool(delegation, other_pool)
+      remove_from_pool(delegation, pool)
+      expect(protected?(delegation)).to be true
+    end
+
+    it "deleting the last pool unprotects the delegation" do
+      add_to_pool(delegation, pool)
+      database[:inventory_pools].where(id: pool.id).delete
+      expect(protected?(delegation)).to be false
+    end
+
+    it "deleting the delegation cascades without error" do
+      add_to_pool(delegation, pool)
+      expect { database[:users].where(id: delegation.id).delete }.not_to raise_error
+      expect(database[:users].where(id: delegation.id).count).to eq 0
+    end
+  end
 end

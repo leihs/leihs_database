@@ -2213,6 +2213,26 @@ $$;
 
 
 --
+-- Name: unprotect_poolless_delegation_f(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.unprotect_poolless_delegation_f() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  UPDATE users SET pool_protected = false
+  WHERE id = OLD.user_id
+    AND delegator_user_id IS NOT NULL
+    AND pool_protected
+    AND NOT EXISTS (
+      SELECT 1 FROM access_rights WHERE user_id = OLD.user_id
+    );
+  RETURN OLD;
+END;
+$$;
+
+
+--
 -- Name: upcase_method_in_audited_requests_f(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -6287,6 +6307,13 @@ CREATE TRIGGER trigger_fields_delete_check_function BEFORE DELETE ON public.fiel
 
 
 --
+-- Name: direct_access_rights unprotect_poolless_delegation_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER unprotect_poolless_delegation_t AFTER DELETE ON public.direct_access_rights FOR EACH ROW EXECUTE FUNCTION public.unprotect_poolless_delegation_f();
+
+
+--
 -- Name: audited_requests upcase_method_in_audited_requests_t; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -7329,6 +7356,7 @@ SET search_path TO "$user", public;
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
 ('8'),
+('78'),
 ('77'),
 ('76'),
 ('74'),
