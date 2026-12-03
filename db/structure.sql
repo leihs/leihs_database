@@ -743,6 +743,24 @@ $$;
 
 
 --
+-- Name: check_settings_time_zone_f(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.check_settings_time_zone_f() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_timezone_names WHERE name = NEW.time_zone
+  ) THEN
+    RAISE EXCEPTION 'Invalid time zone: %', NEW.time_zone;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: check_unique_start_date_for_same_contract_f(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3609,7 +3627,7 @@ CREATE TABLE public.settings (
     email_signature character varying,
     user_image_url character varying,
     logo_url character varying,
-    time_zone character varying DEFAULT 'Bern'::character varying NOT NULL,
+    time_zone character varying DEFAULT 'Europe/Zurich'::character varying NOT NULL,
     text text,
     timeout_minutes integer DEFAULT 30 NOT NULL,
     custom_head_tag text,
@@ -5964,6 +5982,13 @@ CREATE CONSTRAINT TRIGGER check_responsible_user_is_not_delegation_t AFTER INSER
 
 
 --
+-- Name: settings check_settings_time_zone_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER check_settings_time_zone_t BEFORE INSERT OR UPDATE OF time_zone ON public.settings FOR EACH ROW EXECUTE FUNCTION public.check_settings_time_zone_f();
+
+
+--
 -- Name: reservations check_unique_start_date_for_same_contract_t; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -7356,6 +7381,7 @@ SET search_path TO "$user", public;
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
 ('8'),
+('79'),
 ('78'),
 ('77'),
 ('76'),
