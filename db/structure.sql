@@ -3027,6 +3027,7 @@ CASE
 END) STORED,
     created_at timestamp without time zone DEFAULT now(),
     updated_at timestamp without time zone DEFAULT now(),
+    cover_image_id uuid,
     CONSTRAINT options_version_not_blank CHECK (((version IS NULL) OR ((version)::text !~ '^\s*$'::text)))
 );
 
@@ -3069,7 +3070,7 @@ UNION
     options.inventory_code,
     options.price,
     options.inventory_pool_id,
-    NULL::uuid AS cover_image_id,
+    options.cover_image_id,
     options.created_at,
     options.updated_at
    FROM public.options;
@@ -7373,6 +7374,14 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: options options_cover_image_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.options
+    ADD CONSTRAINT options_cover_image_id_fkey FOREIGN KEY (cover_image_id) REFERENCES public.images(id) ON DELETE SET NULL;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -7380,6 +7389,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
+('80'),
 ('8'),
 ('79'),
 ('78'),
