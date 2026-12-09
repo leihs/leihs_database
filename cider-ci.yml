@@ -29,7 +29,11 @@ jobs:
                 unset PGPORT
                 unset PGUSER
                 export PATH="/usr/lib/postgresql/18/bin:${PATH}"
-                PGPORT=${PG18PORT} PGUSER=${PG18USER} ./bin/seeds-check
+                # a database of its own: the checks run concurrently on the same
+                # executor and terminate the connections to their database
+                export PGPORT=${PG18PORT} PGUSER=${PG18USER} PGDATABASE=${LEIHS_DATABASE_NAME}
+                trap 'dropdb --if-exists --force "${PGDATABASE}" || true' EXIT
+                ./bin/seeds-check
 
         check-migration-of-personas:
           name: "Check if personas-dump needs to be migrated"
@@ -42,7 +46,11 @@ jobs:
                 unset PGPORT
                 unset PGUSER
                 export PATH="/usr/lib/postgresql/18/bin:${PATH}"
-                PGPORT=${PG18PORT} PGUSER=${PG18USER} ./bin/personas-check
+                # a database of its own: the checks run concurrently on the same
+                # executor and terminate the connections to their database
+                export PGPORT=${PG18PORT} PGUSER=${PG18USER} PGDATABASE=${LEIHS_DATABASE_NAME}
+                trap 'dropdb --if-exists --force "${PGDATABASE}" || true' EXIT
+                ./bin/personas-check
 
         check-migration-of-demo:
           name: "Check if demo-dump needs to be migrated"
@@ -55,7 +63,11 @@ jobs:
                 unset PGPORT
                 unset PGUSER
                 export PATH="/usr/lib/postgresql/18/bin:${PATH}"
-                PGPORT=${PG18PORT} PGUSER=${PG18USER} ./bin/demo-check
+                # a database of its own: the checks run concurrently on the same
+                # executor and terminate the connections to their database
+                export PGPORT=${PG18PORT} PGUSER=${PG18USER} PGDATABASE=${LEIHS_DATABASE_NAME}
+                trap 'dropdb --if-exists --force "${PGDATABASE}" || true' EXIT
+                ./bin/demo-check
 
   lint:
     name: "Linting"
