@@ -46,7 +46,11 @@ scripts:
       export PGUSER="${PG18USER}"; export PGPORT="${PG18PORT}"
       export PATH="/usr/lib/postgresql/18/bin:${PATH}"
       export SECRET_KEY_BASE_DUMMY=1
-      bundle exec rake db:reset
+      # not `rake db:reset`: rails creates the database with the server's
+      # (libc) locale; create-db uses ICU de-CH as the deploy does
+      dropdb --if-exists --force "$LEIHS_DATABASE_NAME"
+      ./bin/create-db "$LEIHS_DATABASE_NAME"
+      bundle exec rake db:schema:load
 
   delete-database:
     body: |
