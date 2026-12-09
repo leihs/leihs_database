@@ -1,6 +1,6 @@
 traits:
   Ruby: true
-  PostgreSQL 15: true
+  PostgreSQL 18: true
 
 include:
   - cider-ci/task-components/bundle-rspec-ruby.yml
@@ -11,7 +11,8 @@ scripts:
     body: |
       #!/usr/bin/env bash
       unset PGPORT unset PGUSER
-      export PGUSER="${PG15USER}"; export PGPORT="${PG15PORT}"
+      export PGUSER="${PG18USER}"; export PGPORT="${PG18PORT}"
+      export PATH="/usr/lib/postgresql/18/bin:${PATH}"
       env | egrep '(^PG|^LEIHS_|^DATABASE_)' | sort
 
   database-configure-rails-db:
@@ -27,7 +28,8 @@ scripts:
       set -euo pipefail
       cd $LEIHS_DATABASE_DIR
       unset PGPORT unset PGUSER
-      export PGUSER="${PG15USER}"; export PGPORT="${PG15PORT}"
+      export PGUSER="${PG18USER}"; export PGPORT="${PG18PORT}"
+      export PATH="/usr/lib/postgresql/18/bin:${PATH}"
       export SECRET_KEY_BASE_DUMMY=1
       ./bin/ruby cider-ci/scripts/configure-database.rb
 
@@ -41,7 +43,8 @@ scripts:
       set -euo pipefail
       cd $LEIHS_DATABASE_DIR
       unset PGPORT unset PGUSER
-      export PGUSER="${PG15USER}"; export PGPORT="${PG15PORT}"
+      export PGUSER="${PG18USER}"; export PGPORT="${PG18PORT}"
+      export PATH="/usr/lib/postgresql/18/bin:${PATH}"
       export SECRET_KEY_BASE_DUMMY=1
       bundle exec rake db:reset
 
@@ -50,7 +53,8 @@ scripts:
       #!/usr/bin/env bash
       set -euo pipefail
       unset PGPORT unset PGUSER
-      export PGUSER="${PG15USER}"; export PGPORT="${PG15PORT}"
+      export PGUSER="${PG18USER}"; export PGPORT="${PG18PORT}"
+      export PATH="/usr/lib/postgresql/18/bin:${PATH}"
       export SECRET_KEY_BASE_DUMMY=1
       # --force terminates sessions a just-stopped service may still hold
       # ("database ... is being accessed by other users" after a passing test)

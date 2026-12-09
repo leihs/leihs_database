@@ -9,9 +9,9 @@ Dir.chdir(ENV['LEIHS_DATABASE_DIR'].presence \
     'host' => 'localhost',
     'pool' => 20,
     'timeout' => 20,
-    'port' => ENV['PG15PORT'],
-    'username' => ENV['PG15USER'],
-    'password' =>  ENV['PG15PASSWORD'],
+    'port' => ENV['PG18PORT'],
+    'username' => ENV['PG18USER'],
+    'password' =>  ENV['PG18PASSWORD'],
     'database' => ENV['LEIHS_DATABASE_NAME']}
   config = { (ENV['RAILS_ENV'].presence || raise('RAILS_ENV not set')) => db_config}
   File.open('config/database.yml','w') { |file| file.write config.to_yaml }

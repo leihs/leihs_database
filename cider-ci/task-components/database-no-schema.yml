@@ -9,7 +9,8 @@ scripts:
       set -euo pipefail
       unset PGPORT
       unset PGUSER
-      ${LEIHS_DATABASE_DIR}/bin/create-db -p "${PG15PORT}" -U "${PG15USER}" "$LEIHS_DATABASE_NAME"
+      export PATH="/usr/lib/postgresql/18/bin:${PATH}"
+      ${LEIHS_DATABASE_DIR}/bin/create-db -p "${PG18PORT}" -U "${PG18USER}" "$LEIHS_DATABASE_NAME"
 
   test:
     start_when:

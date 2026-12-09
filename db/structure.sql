@@ -1,6 +1,7 @@
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -2495,13 +2496,13 @@ UNION
 --
 
 CREATE VIEW public.access_rights AS
- SELECT public.ar_uuid_agg(unified_access_rights.id, unified_access_rights.user_id, unified_access_rights.inventory_pool_id) AS id,
-    public.origin_table_agg(unified_access_rights.origin_table) AS origin_table,
-    unified_access_rights.inventory_pool_id,
-    unified_access_rights.user_id,
-    public.role_agg((unified_access_rights.role)::text) AS role
+ SELECT public.ar_uuid_agg(id, user_id, inventory_pool_id) AS id,
+    public.origin_table_agg(origin_table) AS origin_table,
+    inventory_pool_id,
+    user_id,
+    public.role_agg((role)::text) AS role
    FROM public.unified_access_rights
-  GROUP BY unified_access_rights.inventory_pool_id, unified_access_rights.user_id;
+  GROUP BY inventory_pool_id, user_id;
 
 
 --
@@ -2781,12 +2782,12 @@ UNION
 --
 
 CREATE VIEW public.delegations_users AS
- SELECT public.delegations_users_id_agg(delegations_users_unified.id, delegations_users_unified.user_id, delegations_users_unified.delegation_id) AS id,
-    public.delegations_users_type_agg(delegations_users_unified.type) AS type,
-    delegations_users_unified.delegation_id,
-    delegations_users_unified.user_id
+ SELECT public.delegations_users_id_agg(id, user_id, delegation_id) AS id,
+    public.delegations_users_type_agg(type) AS type,
+    delegation_id,
+    user_id
    FROM public.delegations_users_unified
-  GROUP BY delegations_users_unified.delegation_id, delegations_users_unified.user_id;
+  GROUP BY delegation_id, user_id;
 
 
 --
@@ -2897,12 +2898,12 @@ UNION
 --
 
 CREATE VIEW public.entitlement_groups_users AS
- SELECT public.entitlement_groups_users_id_agg(entitlement_groups_users_unified.id, entitlement_groups_users_unified.user_id, entitlement_groups_users_unified.entitlement_group_id) AS id,
-    public.entitlement_groups_users_type_agg(entitlement_groups_users_unified.type) AS type,
-    entitlement_groups_users_unified.entitlement_group_id,
-    entitlement_groups_users_unified.user_id
+ SELECT public.entitlement_groups_users_id_agg(id, user_id, entitlement_group_id) AS id,
+    public.entitlement_groups_users_type_agg(type) AS type,
+    entitlement_group_id,
+    user_id
    FROM public.entitlement_groups_users_unified
-  GROUP BY entitlement_groups_users_unified.entitlement_group_id, entitlement_groups_users_unified.user_id;
+  GROUP BY entitlement_group_id, user_id;
 
 
 --
@@ -3475,7 +3476,7 @@ CREATE TABLE public.procurement_requests_counters (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
     prefix text NOT NULL,
     counter integer DEFAULT 0 NOT NULL,
-    created_by_budget_period_id uuid NOT NULL,
+    created_by_budget_period_id uuid CONSTRAINT procurement_requests_counte_created_by_budget_period_i_not_null NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -3712,7 +3713,7 @@ CREATE TABLE public.suspensions (
 
 CREATE TABLE public.system_and_security_settings (
     id integer DEFAULT 0 NOT NULL,
-    accept_server_secret_as_universal_password boolean DEFAULT true NOT NULL,
+    accept_server_secret_as_universal_password boolean DEFAULT true CONSTRAINT system_and_security_setting_accept_server_secret_as_un_not_null NOT NULL,
     external_base_url character varying,
     sessions_force_secure boolean DEFAULT false NOT NULL,
     sessions_force_uniqueness boolean DEFAULT false NOT NULL,
@@ -3836,20 +3837,20 @@ CREATE TABLE public.users (
 --
 
 CREATE VIEW public.visits AS
- SELECT public.uuid_generate_v5(public.uuid_ns_dns(), concat_ws('_'::text, visit_reservations.user_id, visit_reservations.inventory_pool_id, visit_reservations.status, visit_reservations.date)) AS id,
-    visit_reservations.user_id,
-    visit_reservations.inventory_pool_id,
-    visit_reservations.date,
-    visit_reservations.visit_type AS type,
+ SELECT public.uuid_generate_v5(public.uuid_ns_dns(), concat_ws('_'::text, user_id, inventory_pool_id, status, date)) AS id,
+    user_id,
+    inventory_pool_id,
+    date,
+    visit_type AS type,
         CASE
-            WHEN (visit_reservations.status = 'submitted'::text) THEN false
-            WHEN (visit_reservations.status = ANY (ARRAY['approved'::text, 'signed'::text])) THEN true
+            WHEN (status = 'submitted'::text) THEN false
+            WHEN (status = ANY (ARRAY['approved'::text, 'signed'::text])) THEN true
             ELSE NULL::boolean
         END AS is_approved,
-    sum(visit_reservations.quantity) AS quantity,
-    bool_or(visit_reservations.with_user_to_verify) AS with_user_to_verify,
-    bool_or(visit_reservations.with_user_and_model_to_verify) AS with_user_and_model_to_verify,
-    array_agg(visit_reservations.id) AS reservation_ids
+    sum(quantity) AS quantity,
+    bool_or(with_user_to_verify) AS with_user_to_verify,
+    bool_or(with_user_and_model_to_verify) AS with_user_and_model_to_verify,
+    array_agg(id) AS reservation_ids
    FROM ( SELECT reservations.id,
             reservations.user_id,
             reservations.inventory_pool_id,
@@ -3876,7 +3877,7 @@ CREATE VIEW public.visits AS
                   WHERE ((entitlements.model_id = reservations.model_id) AND (entitlement_groups_users.user_id = reservations.user_id) AND (entitlement_groups.is_verification_required IS TRUE)))) AS with_user_and_model_to_verify
            FROM public.reservations
           WHERE (reservations.status = ANY (ARRAY['submitted'::text, 'approved'::text, 'signed'::text]))) visit_reservations
-  GROUP BY visit_reservations.user_id, visit_reservations.inventory_pool_id, visit_reservations.date, visit_reservations.visit_type, visit_reservations.status;
+  GROUP BY user_id, inventory_pool_id, date, visit_type, status;
 
 
 --

@@ -57,7 +57,7 @@ def database_port
     ENV["LEIHS_DATABASE_PORT"].presence ||
     ENV["DB_PORT"].presence ||
     ENV["PGPORT"].presence ||
-    5415
+    5418
   )
 end
 
