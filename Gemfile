@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "addressable", "~> 2.9.0"
+gem "addressable", "~> 2.10.0"
 gem "base32-crockford"
 gem "factory_bot"
 gem "faker"
