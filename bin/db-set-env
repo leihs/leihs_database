@@ -73,6 +73,7 @@ psql -d $PGDATABASE <<SQL
   DELETE FROM api_tokens;
   DELETE FROM user_sessions;
   DELETE FROM user_password_resets;
+  DELETE FROM user_totps;
   UPDATE smtp_settings
     SET password = NULL, username = NULL, ms365_client_secret = NULL;
   UPDATE ms365_mailboxes

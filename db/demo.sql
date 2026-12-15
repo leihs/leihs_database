@@ -10,12 +10,13 @@
 --
 
 
--- Dumped from database version 15.20 (Homebrew)
--- Dumped by pg_dump version 15.20 (Homebrew)
+-- Dumped from database version 18.7 (Homebrew)
+-- Dumped by pg_dump version 18.7 (Homebrew)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -169388,7 +169389,7 @@ INSERT INTO public.procurement_settings (id, created_at, updated_at, contact_url
 -- Data for Name: settings; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.settings (local_currency_string, contract_lending_party_string, email_signature, user_image_url, logo_url, time_zone, text, timeout_minutes, custom_head_tag, documentation_link, id, created_at, updated_at, lending_terms_acceptance_required_for_order, lending_terms_url, include_customer_email_in_contracts, show_contact_details_on_customer_order, home_page_image_url, logo_light, logo_dark) VALUES ('GBP', NULL, 'Cheers,', NULL, NULL, 'Europe/Zurich', NULL, 30, NULL, '', 0, NULL, '2026-12-04 11:13:07.935254+00', false, NULL, false, false, NULL, NULL, NULL);
+INSERT INTO public.settings (local_currency_string, contract_lending_party_string, email_signature, user_image_url, logo_url, time_zone, text, timeout_minutes, custom_head_tag, documentation_link, id, created_at, updated_at, lending_terms_acceptance_required_for_order, lending_terms_url, include_customer_email_in_contracts, show_contact_details_on_customer_order, home_page_image_url, logo_light, logo_dark) VALUES ('GBP', NULL, 'Cheers,', NULL, NULL, 'Europe/Zurich', NULL, 30, NULL, '', 0, NULL, '2026-12-15 07:05:44.416047+00', false, NULL, false, false, NULL, NULL, NULL);
 
 
 --
@@ -169419,6 +169420,12 @@ INSERT INTO public.system_and_security_settings (id, accept_server_secret_as_uni
 
 --
 -- Data for Name: user_sessions; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+
+
+--
+-- Data for Name: user_totps; Type: TABLE DATA; Schema: public; Owner: -
 --
 
 
