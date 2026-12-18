@@ -2042,6 +2042,18 @@ $$;
 
 
 --
+-- Name: leihs_today(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.leihs_today() RETURNS date
+    LANGUAGE sql STABLE
+    AS $$
+  SELECT (now() AT TIME ZONE COALESCE(
+    (SELECT time_zone FROM public.settings WHERE id = 0), 'UTC'))::date
+$$;
+
+
+--
 -- Name: leihs_translate(text, text, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5587,7 +5599,7 @@ UNION
     NULL::text AS purpose,
     ARRAY['APPROVED'::text] AS state,
         CASE
-            WHEN (CURRENT_DATE > ALL (array_agg(rs.end_date))) THEN 'CLOSED'::text
+            WHEN (( SELECT public.leihs_today() AS leihs_today) > ALL (array_agg(rs.end_date))) THEN 'CLOSED'::text
             ELSE 'OPEN'::text
         END AS rental_state,
     min(rs.start_date) AS from_date,
@@ -5616,7 +5628,7 @@ UNION
     co.purpose,
     array_agg(DISTINCT upper(os.state)) AS state,
         CASE
-            WHEN every((((rs.status = 'submitted'::text) AND (CURRENT_DATE > rs.end_date)) OR ((rs.status = 'approved'::text) AND (CURRENT_DATE > rs.end_date)) OR (rs.status = ANY (ARRAY['closed'::text, 'rejected'::text, 'canceled'::text])))) THEN 'CLOSED'::text
+            WHEN every((((rs.status = 'submitted'::text) AND (( SELECT public.leihs_today() AS leihs_today) > rs.end_date)) OR ((rs.status = 'approved'::text) AND (( SELECT public.leihs_today() AS leihs_today) > rs.end_date)) OR (rs.status = ANY (ARRAY['closed'::text, 'rejected'::text, 'canceled'::text])))) THEN 'CLOSED'::text
             ELSE 'OPEN'::text
         END AS rental_state,
     min(COALESCE((cs.created_at)::date, rs.start_date)) AS from_date,
@@ -7444,6 +7456,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
+('82'),
 ('81'),
 ('80'),
 ('8'),
