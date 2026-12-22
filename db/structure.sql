@@ -3730,9 +3730,11 @@ CREATE TABLE public.system_and_security_settings (
     sessions_force_secure boolean DEFAULT false NOT NULL,
     sessions_force_uniqueness boolean DEFAULT false NOT NULL,
     sessions_max_lifetime_secs integer DEFAULT 432000,
-    instance_element text,
     public_image_caching_enabled boolean DEFAULT true,
-    CONSTRAINT id_is_zero CHECK ((id = 0))
+    instance_banner_text text,
+    instance_banner_color text DEFAULT 'red'::text NOT NULL,
+    CONSTRAINT id_is_zero CHECK ((id = 0)),
+    CONSTRAINT instance_banner_color_valid CHECK (((instance_banner_color = ANY (ARRAY['red'::text, 'orange'::text, 'green'::text, 'blue'::text, 'purple'::text, 'gray'::text])) OR (instance_banner_color ~* '^#[0-9a-f]{6}$'::text)))
 );
 
 
@@ -7455,6 +7457,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
+('84'),
 ('83'),
 ('82'),
 ('81'),

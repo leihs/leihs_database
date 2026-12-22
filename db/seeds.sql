@@ -1729,7 +1729,7 @@ Please take note of our planned holidays:
 -- Data for Name: settings; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.settings (local_currency_string, contract_lending_party_string, email_signature, logo_url, time_zone, text, timeout_minutes, custom_head_tag, documentation_link, id, created_at, updated_at, lending_terms_acceptance_required_for_order, lending_terms_url, include_customer_email_in_contracts, show_contact_details_on_customer_order, home_page_image_url, logo_light, logo_dark) VALUES ('GBP', NULL, 'Cheers,', NULL, 'Europe/Zurich', NULL, 30, NULL, NULL, 0, '2020-11-05 12:50:29.190792+00', '2026-12-22 09:52:51.444949+00', false, NULL, false, false, NULL, NULL, NULL);
+INSERT INTO public.settings (local_currency_string, contract_lending_party_string, email_signature, logo_url, time_zone, text, timeout_minutes, custom_head_tag, documentation_link, id, created_at, updated_at, lending_terms_acceptance_required_for_order, lending_terms_url, include_customer_email_in_contracts, show_contact_details_on_customer_order, home_page_image_url, logo_light, logo_dark) VALUES ('GBP', NULL, 'Cheers,', NULL, 'Europe/Zurich', NULL, 30, NULL, NULL, 0, '2020-11-05 12:50:29.190792+00', '2026-12-22 13:02:12.780497+00', false, NULL, false, false, NULL, NULL, NULL);
 
 
 --
@@ -1749,7 +1749,7 @@ INSERT INTO public.smtp_settings (id, enabled, address, authentication_type, def
 -- Data for Name: system_and_security_settings; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.system_and_security_settings (id, accept_server_secret_as_universal_password, external_base_url, sessions_force_secure, sessions_force_uniqueness, sessions_max_lifetime_secs, instance_element, public_image_caching_enabled) VALUES (0, true, NULL, false, false, 432000, NULL, true);
+INSERT INTO public.system_and_security_settings (id, accept_server_secret_as_universal_password, external_base_url, sessions_force_secure, sessions_force_uniqueness, sessions_max_lifetime_secs, public_image_caching_enabled, instance_banner_text, instance_banner_color) VALUES (0, true, NULL, false, false, 432000, true, NULL, 'red');
 
 
 --
