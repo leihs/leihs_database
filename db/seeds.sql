@@ -1729,7 +1729,7 @@ Please take note of our planned holidays:
 -- Data for Name: settings; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.settings (local_currency_string, contract_lending_party_string, email_signature, user_image_url, logo_url, time_zone, text, timeout_minutes, custom_head_tag, documentation_link, id, created_at, updated_at, lending_terms_acceptance_required_for_order, lending_terms_url, include_customer_email_in_contracts, show_contact_details_on_customer_order, home_page_image_url, logo_light, logo_dark) VALUES ('GBP', NULL, 'Cheers,', NULL, NULL, 'Europe/Zurich', NULL, 30, NULL, NULL, 0, '2020-11-05 12:50:29.190792+00', '2026-12-18 11:54:08.360142+00', false, NULL, false, false, NULL, NULL, NULL);
+INSERT INTO public.settings (local_currency_string, contract_lending_party_string, email_signature, logo_url, time_zone, text, timeout_minutes, custom_head_tag, documentation_link, id, created_at, updated_at, lending_terms_acceptance_required_for_order, lending_terms_url, include_customer_email_in_contracts, show_contact_details_on_customer_order, home_page_image_url, logo_light, logo_dark) VALUES ('GBP', NULL, 'Cheers,', NULL, 'Europe/Zurich', NULL, 30, NULL, NULL, 0, '2020-11-05 12:50:29.190792+00', '2026-12-22 09:52:51.444949+00', false, NULL, false, false, NULL, NULL, NULL);
 
 
 --

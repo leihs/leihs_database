@@ -3639,7 +3639,6 @@ CREATE TABLE public.settings (
     local_currency_string character varying,
     contract_lending_party_string text,
     email_signature character varying,
-    user_image_url character varying,
     logo_url character varying,
     time_zone character varying DEFAULT 'Europe/Zurich'::character varying NOT NULL,
     text text,
@@ -7456,6 +7455,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
+('83'),
 ('82'),
 ('81'),
 ('80'),
