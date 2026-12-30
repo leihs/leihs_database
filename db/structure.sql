@@ -995,6 +995,20 @@ CREATE FUNCTION public.delete_empty_order() RETURNS trigger
 
 
 --
+-- Name: delete_images_of_target_f(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delete_images_of_target_f() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  DELETE FROM images WHERE target_id = OLD.id;
+  RETURN OLD;
+END;
+$$;
+
+
+--
 -- Name: delete_obsolete_user_password_resets_1(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5039,6 +5053,13 @@ CREATE INDEX index_holidays_on_start_date_and_end_date ON public.holidays USING 
 
 
 --
+-- Name: index_images_on_parent_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_images_on_parent_id ON public.images USING btree (parent_id);
+
+
+--
 -- Name: index_images_on_target_id_and_target_type; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6089,6 +6110,27 @@ CREATE TRIGGER delegations_users_on_delete_t INSTEAD OF DELETE ON public.delegat
 --
 
 CREATE TRIGGER delegations_users_on_insert_t INSTEAD OF INSERT ON public.delegations_users FOR EACH ROW EXECUTE FUNCTION public.delegations_users_on_insert_f();
+
+
+--
+-- Name: model_groups delete_images_of_model_groups_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER delete_images_of_model_groups_t AFTER DELETE ON public.model_groups FOR EACH ROW EXECUTE FUNCTION public.delete_images_of_target_f();
+
+
+--
+-- Name: models delete_images_of_models_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER delete_images_of_models_t AFTER DELETE ON public.models FOR EACH ROW EXECUTE FUNCTION public.delete_images_of_target_f();
+
+
+--
+-- Name: options delete_images_of_options_t; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER delete_images_of_options_t AFTER DELETE ON public.options FOR EACH ROW EXECUTE FUNCTION public.delete_images_of_target_f();
 
 
 --
@@ -7457,6 +7499,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('9'),
+('86'),
 ('84'),
 ('83'),
 ('82'),
